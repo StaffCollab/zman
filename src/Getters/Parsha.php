@@ -71,8 +71,12 @@ trait Parsha
 
         // Until Adar everything goes in order
         // If it is a regular year the 4 are doubled
+        // Carbon 3's diffInWeeks() returns an exact (fractional) float instead of
+        // truncating like older Carbon versions did, so we truncate explicitly here.
+        // We also anchor on the coming Shabbos (rather than $this directly) so this
+        // is correct regardless of which day of the week $this falls on.
         $offset = 0;
-        $shabbos = abs($this->diffInWeeks($shabbosBereishis->addDay())) + 1;
+        $shabbos = (int) abs($this->comingShabbos()->diffInWeeks($shabbosBereishis->copy()->addDay())) + 1;
 
         $p = static::firstDayOfPesach($this->jewishYear);
         if ($this->gt($p)) {
