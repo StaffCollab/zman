@@ -98,11 +98,14 @@ trait Parsha
         // if second day shavuos is shabbos then we read chukas and balak together
         if ($galus && static::firstDayOfShavuos($this->jewishYear)->dayOfWeek === 5) {
             $offset -= $this->gt(static::firstDayOfShavuos($this->jewishYear)->addDay()) ? 1 : 0;
-            $offset += $shabbos > 36 ? 1 : 0;
 
-            if ($shabbos === 36) {
+            // Chukas' index (38) is fixed regardless of leap year; comparing against
+            // the raw $shabbos count (as before) assumed a non-leap year's week
+            // count, which put it at the wrong week in leap years.
+            if ($this->parshios($shabbos + $offset, 'english') === 'Chukas') {
                 return $this->parshios($shabbos + $offset) . ' - ' . $this->parshios($shabbos + $offset + 1);
             }
+            $offset += $shabbos + $offset > 38 ? 1 : 0;
         }
 
         // matos masei are together unless a leap year started on thursday
@@ -132,12 +135,14 @@ trait Parsha
             $day->addDay();
         }
 
-        if ($count < 2) {
-            if ($this->parshios($shabbos + $offset, 'english') === 'Nitzavim') {
-                return $this->parshios($shabbos + $offset) . ' - ' . $this->parshios($shabbos + $offset + 1);
-            } else {
-                $offset += $shabbos > 46 ? 1 : 0;
-            }
+        // Nitzavim-Vayelech is the last regular (forward-indexed) reading before
+        // Rosh Hashana, so there's no subsequent week in this branch that needs an
+        // extra offset; a stray "$offset += $shabbos > 46" here (using the raw,
+        // non-leap-calibrated week count instead of the index) used to wrongly
+        // bump weeks like Ki Savo forward whenever a leap year's raw week count
+        // ran past 46 before actually reaching Nitzavim.
+        if ($count < 2 && $this->parshios($shabbos + $offset, 'english') === 'Nitzavim') {
+            return $this->parshios($shabbos + $offset) . ' - ' . $this->parshios($shabbos + $offset + 1);
         }
 
         if ($isBetweenRHAndSukkos) {

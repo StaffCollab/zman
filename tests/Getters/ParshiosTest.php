@@ -165,6 +165,34 @@ class ParshiosTest extends \PHPUnit\Framework\TestCase
     }
 
     /** @test */
+    public function when_shavuos_starts_on_a_friday_in_a_leap_year_chukas_and_balak_are_still_together_in_galus()
+    {
+        // 5787 (2027) is a leap year where Shavuos also starts on a Friday. The
+        // combining week lands later than in a non-leap year (raw week 40 rather
+        // than 36), so this guards against re-introducing a hardcoded week number.
+        $this->assertEquals('Naso', Zman::parse('6/19/27')->parsha);
+        $this->assertEquals('Behaaloscha', Zman::parse('6/26/27')->parsha);
+        $this->assertEquals('Shlach', Zman::parse('7/3/27')->parsha);
+        $this->assertEquals('Korach', Zman::parse('7/10/27')->parsha);
+        $this->assertEquals('Chukas - Balak', Zman::parse('7/17/27')->parsha);
+        $this->assertEquals('Pinchas', Zman::parse('7/24/27')->parsha);
+        $this->assertEquals('Matos - Masei', Zman::parse('7/31/27')->parsha);
+        $this->assertEquals('Dvarim', Zman::parse('8/7/27')->parsha);
+    }
+
+    /** @test */
+    public function the_week_before_nitzavim_vayelech_is_not_bumped_forward_in_a_leap_year()
+    {
+        // Same underlying bug as above: a hardcoded raw week number (46) was used
+        // to detect "have we passed Nitzavim yet", which wrongly fired on Ki Savo
+        // in leap years like 5787 (2027) where the raw week count runs higher.
+        $this->assertEquals('Shoftim', Zman::parse('9/4/27')->parsha);
+        $this->assertEquals('Ki Seitzei', Zman::parse('9/11/27')->parsha);
+        $this->assertEquals('Ki Savo', Zman::parse('9/18/27')->parsha);
+        $this->assertEquals('Nitzavim - Vayelech', Zman::parse('9/25/27')->parsha);
+    }
+
+    /** @test */
     public function even_when_shavuos_starts_on_a_friday_chukas_and_balak_are_separate_in_israel()
     {
         $this->assertEquals('Korach', Zman::parse('6/17/23')->parshaInIsrael);
