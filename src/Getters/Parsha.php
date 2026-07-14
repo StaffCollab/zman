@@ -79,19 +79,29 @@ trait Parsha
         $shabbos = (int) abs($this->comingShabbos()->diffInWeeks($shabbosBereishis->copy()->addDay())) + 1;
 
         $p = static::firstDayOfPesach($this->jewishYear);
+        // Capture Pesach's day of week before $p gets mutated by addDays() below
+        // (Carbon objects are mutable, so $p->addDays(7) below shifts $p itself).
+        $pesachIsSunday = $p->dayOfWeek === 0;
         if ($this->gt($p)) {
             // if last day of pesach is shabbos we lose a second parsha in galus
             $offset -= $galus && $p->addDays(7)->isShabbos() && !$this->isPesach() ? 2 : 1;
         }
 
         if (!$this->isJewishLeapYear()) {
-            $offset += $shabbos > 21 ? 1 : 0;
-            $offset += $shabbos >= 27 ? 1 : 0;
-            $offset += $shabbos >= 28 ? 1 : 0;
-            $offset += $shabbos > 29 ? 1 : 0;
+            // Vayakhel and Pekudei are normally combined in a non-leap year, except
+            // when Rosh Hashana falls on Thursday and Pesach falls on Sunday, in
+            // which case they're read separately.
+            $vayakheilPekudeiSeparate = $pesachIsSunday && static::firstDayOfRoshHashana($this->jewishYear)->dayOfWeek === 4;
 
-            if ($shabbos === 21 || $shabbos === 26 || $shabbos === 27 || $shabbos === 29) {
-                return $this->parshios($shabbos + $offset) . ' - ' . $this->parshios($shabbos + $offset + 1);
+            $doubledPairs = $vayakheilPekudeiSeparate
+                ? [26 => 'Tazria', 28 => 'Acharei Mos', 31 => 'Behar']
+                : [21 => 'Vayakheil', 26 => 'Tazria', 28 => 'Acharei Mos', 31 => 'Behar'];
+
+            foreach ($doubledPairs as $index => $name) {
+                if ($this->parshios($shabbos + $offset, 'english') === $name) {
+                    return $this->parshios($shabbos + $offset) . ' - ' . $this->parshios($shabbos + $offset + 1);
+                }
+                $offset += $shabbos + $offset > $index ? 1 : 0;
             }
         }
 

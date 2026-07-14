@@ -47,6 +47,29 @@ class ParshiosTest extends \PHPUnit\Framework\TestCase
     }
 
     /** @test */
+    public function vayakhel_and_pekudei_are_separate_when_rosh_hashana_is_thursday_and_pesach_is_sunday()
+    {
+        // 5734 (1974): Rosh Hashana fell on Thursday and Pesach fell on Sunday, the
+        // one combination in a non-leap year where Vayakhel and Pekudei are read as
+        // two separate weeks instead of being combined like the other three pairs.
+        $this->assertEquals('Vayakheil', Zman::parse('3/16/74')->parsha);
+        $this->assertEquals('Pekudei', Zman::parse('3/23/74')->parsha);
+        $this->assertEquals('Vayikra', Zman::parse('3/30/74')->parsha);
+        $this->assertEquals('Tzav', Zman::parse('4/6/74')->parsha);
+        $this->assertEquals('Shmini', Zman::parse('4/20/74')->parsha);
+        $this->assertEquals('Tazria - Metzora', Zman::parse('4/27/74')->parsha);
+        $this->assertEquals('Acharei Mos - Kedoshim', Zman::parse('5/4/74')->parsha);
+        $this->assertEquals('Behar - Bechukosai', Zman::parse('5/18/74')->parsha);
+
+        // 5731 (1971): Rosh Hashana also fell on Thursday, but Pesach fell on
+        // Tuesday, so Vayakhel-Pekudei stay combined like a normal non-leap year.
+        $this->assertEquals('Shmini', Zman::parse('4/24/71')->parsha);
+        $this->assertEquals('Tazria - Metzora', Zman::parse('5/1/71')->parsha);
+        $this->assertEquals('Acharei Mos - Kedoshim', Zman::parse('5/8/71')->parsha);
+        $this->assertEquals('Behar - Bechukosai', Zman::parse('5/22/71')->parsha);
+    }
+
+    /** @test */
     public function during_a_regular_year_the_4_are_doubled()
     {
         $this->assertEquals('Ki Sisa', Zman::parse('3/16/17')->parsha);
